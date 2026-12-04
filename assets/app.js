@@ -242,8 +242,6 @@
   const depth = () => {
     pRaf = 0;
     document.body.classList.toggle("at-top", scrollY < 40);
-    const ar = aboutEl.getBoundingClientRect();
-    document.body.classList.toggle("on-light", ar.top < 50 && ar.bottom > 50 && $(".viewer").hidden);
     if (motionOff) { [hero, abv].forEach((e) => e.style.removeProperty("--p")); return; }
     [hero, abv].forEach((e) => {
       const r = e.getBoundingClientRect();
