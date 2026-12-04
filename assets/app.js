@@ -16,7 +16,6 @@
   $(".year").textContent = new Date().getFullYear();
   if (S.photo) $(".cp-photo").style.backgroundImage = `url('${S.photo}')`;
   $(".ab-name").textContent = S.name;
-  $(".hn-role").textContent = S.title; $(".hn-loc").textContent = S.location;
   $(".ab-title").textContent = S.title; $(".ab-loc").textContent = S.location;
   $(".about-body").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
   $(".offer").innerHTML = (S.offer || []).map((o, i) => `<li><span class="o-n" aria-hidden="true">${pad(i + 1)}</span><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p></li>`).join("");
