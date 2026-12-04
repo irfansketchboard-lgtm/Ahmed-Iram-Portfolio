@@ -121,15 +121,6 @@ img, video { display: block; }
 }
 .card.active:hover .play, .card.active:focus-visible .play { opacity: 1; transform: none; }
 
-/* crop / frame marks around the active card */
-.frame-marks { position: absolute; z-index: 5; pointer-events: none; left: 50%; top: 50%;
-  width: calc(var(--card-w) + 28px); height: calc(var(--card-w) / var(--card-ar) + 28px);
-  transform: translate(-50%, -50%); }
-.frame-marks i { position: absolute; width: 14px; height: 14px; border-color: var(--ink-2); border-style: solid; border-width: 0; }
-.frame-marks i:nth-child(1) { left: 0; top: 0; border-left-width: 1px; border-top-width: 1px; }
-.frame-marks i:nth-child(2) { right: 0; top: 0; border-right-width: 1px; border-top-width: 1px; }
-.frame-marks i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1px; border-bottom-width: 1px; }
-.frame-marks i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1px; border-bottom-width: 1px; }
 
 .caption { text-align: center; margin-top: clamp(18px, 3.2vh, 34px); min-height: 4.6em; padding: 0 var(--pad); }
 .cap-title {
@@ -193,7 +184,6 @@ img, video { display: block; }
 
 .portrait { margin: 0; justify-self: center; width: min(100%, 440px); }
 .portrait-frame { position: relative; padding: 14px; }
-.portrait-frame .frame-marks { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
 .portrait-img {
   display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
   border-radius: 3px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.85);
