@@ -14,7 +14,6 @@
   $(".brand-name").textContent = S.name;
   $(".brand-role").textContent = S.title;
   $(".year").textContent = new Date().getFullYear();
-  if (S.photo) $(".cp-photo").style.backgroundImage = `url('${S.photo}')`;
   $(".ab-name").textContent = S.name;
   $(".ab-title").textContent = S.title; $(".ab-loc").textContent = S.location;
   $(".about-body").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");

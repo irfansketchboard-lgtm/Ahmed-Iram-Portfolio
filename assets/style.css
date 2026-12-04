@@ -250,63 +250,46 @@ body.at-top .topbar { background: transparent; }
 .offer h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
 .offer p { margin: 0; color: var(--navy-2); font-size: 13px; line-height: 1.5; }
 
-/* contact */
+/* contact (full-screen slide, same treatment as opening/about) */
 .contact { padding-bottom: 40px; border-top: 0; }
-.contact-panel {
-  position: relative; overflow: hidden; isolation: isolate;
-  min-height: min(82vh, 760px); border-radius: clamp(18px, 2.4vw, 32px);
-  background: linear-gradient(100deg, #a8401a 0%, #b54d22 30%, #7a4c32 50%, #1d5852 66%, #0f3a3a 100%);
-}
-.cp-photo {
-  position: absolute; z-index: 0; top: 0; bottom: 0; right: 4%; width: min(62%, 760px);
-  background: center 30% / cover no-repeat;
-  filter: grayscale(1) contrast(1.25) brightness(.95);
-  mix-blend-mode: luminosity;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 78%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 78%, transparent 100%);
-}
-.cp-shade {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(8,10,10,.55), transparent 48%),
-    radial-gradient(120% 80% at 0% 100%, rgba(10,8,6,.35), transparent 60%);
-}
-.cp-content {
-  position: relative; z-index: 2; min-height: inherit;
-  display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto auto;
-  column-gap: clamp(24px, 4vw, 64px);
-  padding: clamp(24px, 4vw, 56px);
-}
-.cp-kicker { grid-column: 1; grid-row: 2; margin: 0 0 .5em; font: 500 clamp(15px, 1.4vw, 20px)/1 var(--sans); color: #fff1e4; }
-.cp-title {
-  grid-column: 1; grid-row: 3; margin: 0;
-  font: 600 clamp(64px, 13vw, 200px)/.86 var(--sans); letter-spacing: -.045em; color: #fff;
-}
-.cp-side { grid-column: 2; grid-row: 2 / 4; align-self: end; max-width: 380px; padding-bottom: .6em; }
-.cp-line { margin: 0 0 22px; font: 500 clamp(18px, 1.7vw, 24px)/1.3 var(--sans); color: #fff; }
+.cp { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end;
+  background: radial-gradient(42% 70% at 72% 58%, rgba(232, 178, 122, .16) 0%, transparent 72%), linear-gradient(180deg, #120e0b 0%, #0b0a09 100%); }
+.cp-media { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cp-fig, .cp-haze { position: absolute; bottom: 0; right: 4vw; height: 90%; aspect-ratio: 1; }
+.cp-fig { z-index: 2; }
+.cp-fig .trail { aspect-ratio: 2176 / 1280; }
+.cp-haze { z-index: 0; transform: scale(1.06); transform-origin: 50% 100%; opacity: .6; }
+.cp-haze img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
+.cp-content { position: relative; z-index: 1; width: 100%; padding: 120px var(--pad) clamp(48px, 8vh, 90px); }
+.cp-kicker { margin: 0 0 .6em; font: 500 clamp(13px, 1vw, 15px)/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.cp-title { margin: 0 0 clamp(20px, 3vh, 34px); font: 700 clamp(72px, 15vw, 280px)/.84 var(--sans); letter-spacing: -.055em; color: var(--ink); }
+.cp-side { position: relative; z-index: 3; max-width: 420px; }
+.cp-line { margin: 0 0 20px; font: 500 clamp(17px, 1.5vw, 22px)/1.35 var(--sans); color: var(--ink); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact-links .pill {
   min-height: 44px; display: inline-flex; align-items: center; gap: 10px;
   padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 500;
-  border: 1px solid rgba(255,255,255,.55); color: #fff;
+  border: 1px solid var(--line-strong); color: var(--ink);
   transition: background .3s, color .3s, border-color .3s;
 }
 .contact-links .pill i { font-style: normal; transition: transform .35s var(--ease); }
 .contact-links .pill:hover { background: rgba(255,255,255,.14); }
 .contact-links .pill:hover i { transform: translateX(3px); }
-.contact-links .pill.solid { background: #fff; color: #111; border-color: #fff; }
-.contact-links .pill.solid i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #a8401a; color: #fff; font-size: 12px; }
+.contact-links .pill.solid { background: var(--ink); color: #111; border-color: var(--ink); }
+.contact-links .pill.solid i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #111; font-size: 12px; }
 .contact-links .pill.solid:hover { background: #f3ece2; }
 .contact-links .muted { color: rgba(255,255,255,.7); font-size: 14px; }
-@media (max-width: 760px) {
-  .contact-panel { min-height: 0; background: linear-gradient(160deg, #a8401a 0%, #b54d22 30%, #6d4a36 52%, #1d5852 72%, #0f3a3a 100%); }
-  .cp-photo { right: 0; left: 0; width: 100%; height: 64%; bottom: auto;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
-  .cp-content { display: block; padding: 74vw 22px 26px; }
-  .cp-shade { background: linear-gradient(to bottom, transparent 30%, rgba(10,30,30,.55) 62%, rgba(8,20,20,.7)); }
-  .cp-kicker { margin-bottom: .4em; }
-  .cp-title { font-size: clamp(56px, 19vw, 96px); margin-bottom: 22px; }
-  .cp-side { max-width: none; padding: 0; }
+@media (max-width: 900px) {
+  .cp { display: block; }
+  .cp-media { position: relative; height: 64svh; min-height: 360px; }
+  .cp-fig, .cp-haze { right: -4vw; height: 100%; }
+  .cp-content { padding: 8px var(--pad) 56px; margin-top: -18vw; }
+  .cp-title { font-size: clamp(64px, 22vw, 120px); }
+  .cp-side { max-width: none; }
+  .cp-fig .subj { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 20%), linear-gradient(to top, transparent 0, #000 34%);
+    mask-image: linear-gradient(to left, transparent 0, #000 20%), linear-gradient(to top, transparent 0, #000 34%); }
+  .cp-fig .trail { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 45%); mask-image: linear-gradient(to top, transparent 0, #000 45%); }
+  .cp-haze { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 45%); mask-image: linear-gradient(to top, transparent 0, #000 45%); }
 }
 .footer { display: flex; justify-content: flex-end; gap: 16px; margin-top: clamp(90px, 12vw, 160px); font-size: 12px; color: var(--ink-3); }
 
