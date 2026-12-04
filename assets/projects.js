@@ -24,6 +24,15 @@ window.SITE = {
     "My work moves between brand commercials, behind-the-scenes documentaries, music videos, festival aftermovies and corporate films. Sometimes I'm in the edit suite from the first assembly to the final mix, sometimes I'm on set as an assistant director or directing it myself.",
   ],
   skills: ["Storytelling", "Editing", "Colour Grading", "Sound Design", "Creative Direction", "Directing"],
+
+  // "What I offer" in the About section
+  offer: [
+    { title: "Editing", text: "From first assembly to final cut: commercials, documentaries, music videos and aftermovies, paced so the story lands." },
+    { title: "Colour grading", text: "A look built for the story, kept consistent shot to shot and finished for web, social or broadcast." },
+    { title: "Sound design", text: "Atmospheres, effects and a clean mix that give the cut its weight and rhythm." },
+    { title: "Creative direction & directing", text: "Concept, treatment and on-set direction, with an editor's eye for what the film will need later." },
+    { title: "Assistant directing", text: "Running the floor and the schedule so the shoot stays calm and the day gets made." },
+  ],
 };
 
 /* -------------------------------------------------------------------------

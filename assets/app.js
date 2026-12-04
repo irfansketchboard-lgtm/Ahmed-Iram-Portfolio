@@ -14,16 +14,13 @@
   $(".brand-name").textContent = S.name;
   $(".brand-role").textContent = S.title;
   $(".year").textContent = new Date().getFullYear();
-  if (S.photo) {
-    const im = $(".portrait-img");
-    im.src = S.photo; im.alt = `Portrait of ${S.name}`;
-    $(".about-backdrop").style.backgroundImage = `url('${S.photo}')`;
-    $(".cp-photo").style.backgroundImage = `url('${S.photo}')`;
-  } else { $(".portrait").remove(); $(".about-grid").classList.add("no-photo"); }
-  $(".pc-name").textContent = S.name;
-  $(".pc-role").textContent = S.title;
+  if (S.photo) $(".cp-photo").style.backgroundImage = `url('${S.photo}')`;
+  const [first, ...rest] = S.name.split(" ");
+  $(".ab-name").innerHTML = `<span>${esc(first)}</span> <span>${esc(rest.join(" "))}</span>`;
+  $(".hn-role").textContent = S.title; $(".hn-loc").textContent = S.location;
+  $(".ab-title").textContent = S.title; $(".ab-loc").textContent = S.location;
   $(".about-body").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
-  $(".an-name").textContent = S.name; $(".an-role").textContent = S.title;
+  $(".offer").innerHTML = (S.offer || []).map((o, i) => `<li><span class="o-n" aria-hidden="true">${pad(i + 1)}</span><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p></li>`).join("");
   $(".skills").innerHTML = S.skills.map((s) => `<li>${esc(s)}</li>`).join("");
 
   const cl = $(".contact-links");
@@ -225,7 +222,7 @@
   /* ---------------- nav highlight + smooth scroll ---------------- */
   document.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
     const id = a.getAttribute("href");
-    const t = id === "#about" ? document.body : $(id);
+    const t = id === "#top" ? document.body : $(id);
     if (!t) return;
     e.preventDefault();
     if (!viewer.hidden) closeProject();
@@ -234,12 +231,31 @@
   const navLinks = [...document.querySelectorAll(".nav a")];
   const secs = [["#about", $("#about")], ["#work", $("#work")], ["#contact", $("#contact")]];
   const markNav = () => {
-    let cur = "#about";
+    let cur = "";
     secs.forEach(([id, s]) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = id; });
     if ($("#index").getBoundingClientRect().top < innerHeight * 0.45 && cur === "#work") cur = "";
     navLinks.forEach((a) => { const on = a.getAttribute("href") === cur; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); });
   };
   addEventListener("scroll", markNav, { passive: true }); markNav();
+
+  /* ---------------- opening screen: depth on scroll ---------------- */
+  const hero = $(".hero"), abv = $(".ab-visual"), aboutEl = $("#about");
+  let pRaf = 0;
+  const depth = () => {
+    pRaf = 0;
+    document.body.classList.toggle("at-top", scrollY < 40);
+    const ar = aboutEl.getBoundingClientRect();
+    document.body.classList.toggle("on-light", ar.top < 50 && ar.bottom > 50 && $(".viewer").hidden);
+    if (motionOff) { [hero, abv].forEach((e) => e.style.removeProperty("--p")); return; }
+    [hero, abv].forEach((e) => {
+      const r = e.getBoundingClientRect();
+      const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
+      e.style.setProperty("--p", p.toFixed(3));
+    });
+  };
+  addEventListener("scroll", () => { if (!pRaf) pRaf = requestAnimationFrame(depth); }, { passive: true });
+  addEventListener("resize", depth); depth();
+  requestAnimationFrame(() => document.body.classList.add("ready"));
 
   /* ---------------- project viewer ---------------- */
   const viewer = $(".viewer"), player = $(".v-player");

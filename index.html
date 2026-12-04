@@ -24,7 +24,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a href="#about" class="brand" data-scroll><span class="brand-name"></span><span class="brand-role"></span></a>
+    <a href="#top" class="brand" data-scroll><span class="brand-name"></span><span class="brand-role"></span></a>
     <nav class="nav" aria-label="Main navigation">
       <a href="#about" data-scroll>About</a>
       <a href="#work" data-scroll>Work</a>
@@ -33,24 +33,49 @@
   </header>
 
   <main id="main">
+  <!-- ============ OPENING ============ -->
+  <section class="hero" id="top" aria-label="Introduction">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <picture class="hero-haze" aria-hidden="true">
+      <source srcset="media/hero/hero-haze.avif" type="image/avif" />
+      <img src="media/hero/hero-haze.png" alt="" />
+    </picture>
+    <h1 class="hero-word"><span aria-hidden="true">colorbyiram</span><span class="sr-only">colorbyiram: the portfolio of Ahmed Iram, visual storyteller</span></h1>
+    <picture class="hero-subject">
+      <source srcset="media/hero/hero-subject.avif" type="image/avif" />
+      <img src="media/hero/hero-subject.png" alt="Ahmed Iram in profile, wearing round sunglasses" />
+    </picture>
+    <p class="hero-note hn-left" aria-hidden="true"><span class="hn-role"></span><span class="hn-loc"></span></p>
+    <p class="hero-note hn-right">Stories shaped in the cut, the colour and the sound.</p>
+    <a href="#about" class="hero-cue" data-scroll>Scroll <span aria-hidden="true">↓</span></a>
+  </section>
+
   <!-- ============ ABOUT ============ -->
-  <section class="section about hero-about" id="about">
-    <div class="about-backdrop" aria-hidden="true"></div>
-    <div class="wrap about-grid">
-      <figure class="portrait">
-        <div class="portrait-frame">
-          <img class="portrait-img" alt="" />
-        </div>
-        <figcaption><span class="pc-name"></span><span class="pc-role"></span></figcaption>
-      </figure>
-      <div class="about-text">
-        <p class="eyebrow">About</p>
-        <h1 class="about-name"><span class="an-name"></span><span class="an-role"></span></h1>
+  <section class="about" id="about" aria-labelledby="about-name">
+    <div class="ab-visual">
+      <picture class="ab-haze" aria-hidden="true">
+        <source srcset="media/hero/about-haze.avif" type="image/avif" />
+        <img src="media/hero/about-haze.png" alt="" loading="lazy" />
+      </picture>
+      <h2 class="ab-name" id="about-name"></h2>
+      <picture class="ab-subject">
+        <source srcset="media/hero/about-subject.avif" type="image/avif" />
+        <img src="media/hero/about-subject.png" alt="Ahmed Iram framing a shot with a camera" loading="lazy" />
+      </picture>
+      <p class="ab-role"><span class="ab-title"></span><span class="ab-loc"></span></p>
+    </div>
+    <div class="wrap ab-text">
+      <div class="ab-who">
+        <p class="ab-label">Who I am</p>
         <div class="about-body"></div>
+        <p class="ab-label ab-label-2">What I do</p>
         <ul class="skills"></ul>
       </div>
+      <div class="ab-offer">
+        <p class="ab-label" id="offer-h">What I offer</p>
+        <ol class="offer" aria-labelledby="offer-h"></ol>
+      </div>
     </div>
-    <a href="#work" class="about-cue" data-scroll>Selected work <span aria-hidden="true">↓</span></a>
   </section>
 
 
