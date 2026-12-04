@@ -11,8 +11,8 @@
 
   /* ---------------- static text ---------------- */
   document.title = `${S.name}: ${S.title}`;
-  $(".brand-name").textContent = S.name;
-  $(".brand-role").textContent = S.title;
+  $(".hero-me").textContent = S.name;
+  $(".hero-intro").textContent = S.intro || S.about[0];
   $(".year").textContent = new Date().getFullYear();
   $(".ab-name").textContent = S.name;
   $(".ab-title").textContent = S.title; $(".ab-loc").textContent = S.location;
@@ -25,12 +25,51 @@
   (S.links || []).forEach((l) => { const a = el("a", "pill", `${esc(l.label)} <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span>`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; cl.append(a); });
   if (!cl.children.length) cl.append(el("span", "muted", "Add your email and links in assets/projects.js"));
 
-  /* ---------------- carousel ---------------- */
-  const rail = $(".rail"), track = $(".track"), caption = $(".caption");
-  const bdLayers = [...document.querySelectorAll(".bd-layer")];
-  let list = ALL.slice(), cards = [], pos = 0, target = 0, active = -1, bdFlip = 0, raf = 0;
+  /* ---------------- portfolio grid ---------------- */
+  document.body.classList.toggle("no-motion", motionOff);
+  const grid = $(".grid"), filtersEl = $(".filters");
+  const canHover = matchMedia("(hover: hover)").matches;
+  // masonry rhythm: each tile gets its own crop so the columns stagger
+  const AR = ["1/1", "16/10", "4/3", "1/1", "16/10", "1/1", "3/4", "3/4", "1/1"];   // tuned so the four columns end level
+  const tiles = ALL.map((p, i) => {
+    const b = el("button", "tile" + (p.vertical ? " vertical" : ""));
+    b.type = "button";
+    b.style.setProperty("--ar", p.vertical ? "9/14" : AR[i % AR.length]);
+    b.innerHTML = `<img src="${p.stills && !p.vertical ? `media/stills/${p.slug}/hero.jpg` : p.poster}" alt="" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false">` +
+      `<span class="t-cap"><b>${esc(p.title)}</b><span>${esc(p.subtitle)}</span></span>`;
+    b.setAttribute("aria-label", `${p.title}: ${p.subtitle}`);
+    b.onclick = () => openProject(p.slug);
+    if (p.preview && canHover) {
+      b.addEventListener("mouseenter", () => {
+        if (motionOff) return;
+        let v = b.querySelector("video");
+        if (!v) {
+          v = el("video"); v.src = p.preview; v.muted = true; v.loop = true; v.playsInline = true;
+          v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto";
+          b.insertBefore(v, b.querySelector(".t-cap"));
+        }
+        v.play().then(() => b.classList.add("playing")).catch(() => {});
+      });
+      b.addEventListener("mouseleave", () => { const v = b.querySelector("video"); if (v) v.pause(); b.classList.remove("playing"); });
+    }
+    const ar = (p.vertical ? "9/14" : AR[i % AR.length]).split("/");
+    b.dataset.h = ar[1] / ar[0];   // height per unit width
+    return b;
+  });
 
-  const filtersEl = $(".filters");
+  // masonry: drop each visible tile into the shortest column, so it reads left to right
+  let shown = tiles.slice(), cols = 0;
+  function layout(force) {
+    const n = innerWidth <= 640 ? 2 : innerWidth <= 1100 ? 3 : 4;
+    if (n === cols && !force) return;
+    cols = n;
+    const colEls = Array.from({ length: n }, () => el("div", "g-col")), hs = new Array(n).fill(0);
+    shown.forEach((t) => { const k = hs.indexOf(Math.min(...hs)); colEls[k].append(t); hs[k] += +t.dataset.h + 0.07; });
+    grid.replaceChildren(...colEls);
+  }
+  layout(true);
+  addEventListener("resize", () => layout());
+
   FILTERS.forEach((f, i) => {
     const count = f === "All" ? ALL.length : ALL.filter((p) => p.category === f).length;
     if (!count) return;
@@ -38,182 +77,12 @@
     b.type = "button"; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     b.onclick = () => {
       filtersEl.querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      list = f === "All" ? ALL.slice() : ALL.filter((p) => p.category === f);
-      build(0);
+      shown = tiles.filter((t, k) => f === "All" || ALL[k].category === f);
+      layout(true);
+      grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap");
     };
     filtersEl.append(b);
   });
-
-  function build(start) {
-    track.innerHTML = ""; active = -1;
-    cards = list.map((p, i) => {
-      const c = el("div", "card" + (p.vertical ? " vertical" : "") + (p.letterbox ? " lb" : ""));
-      c.innerHTML =
-        (p.vertical ? `<div class="v-blur" style="background-image:url('${p.poster}')"></div>` : "") +
-        `<img src="${p.poster}" alt="${esc(p.title)}" loading="${i < 3 ? "eager" : "lazy"}" draggable="false">` +
-        `<span class="play">▶ Watch</span>`;
-      c.dataset.i = i;
-      track.append(c);
-      return c;
-    });
-    $(".c-all").textContent = pad(list.length);
-    pos = target = start; render(true);
-  }
-
-  function spacing() { return cards[0] ? cards[0].offsetWidth * 1.06 : 600; }
-
-  function render(force) {
-    const sp = spacing(), w = innerWidth;
-    cards.forEach((c, i) => {
-      const d = i - pos, ad = Math.abs(d);
-      const x = d * sp - Math.sign(d) * Math.max(0, ad - 1) * sp * 0.08;
-      const rot = Math.max(-58, Math.min(58, -d * 16));
-      const z = Math.min(ad, 3) * 70;
-      const scale = 1 - Math.min(ad, 1) * 0.12;
-      c.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${rot}deg) scale(${scale})`;
-      c.style.opacity = Math.max(0, 1 - Math.max(0, ad - 2.2) * 0.8);
-      c.style.setProperty("--dim", Math.min(ad, 1) * 0.45);
-      c.style.zIndex = 100 - Math.round(ad * 10);
-      c.style.visibility = Math.abs(x) > w * 1.3 ? "hidden" : "visible";
-    });
-    const a = Math.max(0, Math.min(list.length - 1, Math.round(pos)));
-    if (a !== active || force) setActive(a);
-  }
-
-  function setActive(a) {
-    const prev = cards[active];
-    if (prev) { prev.classList.remove("active", "playing"); const v = prev.querySelector("video"); if (v) v.pause(); }
-    active = a;
-    const c = cards[a], p = list[a];
-    if (!c) return;
-    c.classList.add("active");
-    // caption
-    $(".cap-title").textContent = p.title;
-    $(".cap-sub").textContent = [p.client, p.roles.join(", ")].filter(Boolean).join("  ·  ");
-    caption.classList.remove("swap"); void caption.offsetWidth; caption.classList.add("swap");
-    $(".c-now").textContent = pad(a + 1);
-    $(".arr-prev").disabled = a === 0;
-    $(".arr-next").disabled = a === list.length - 1;
-    // backdrop crossfade
-    bdFlip ^= 1;
-    bdLayers[bdFlip].style.backgroundImage = `url('${p.poster}')`;
-    bdLayers[bdFlip].classList.add("show"); bdLayers[bdFlip ^ 1].classList.remove("show");
-    // preview video (lazy-created)
-    clearTimeout(setActive.t);
-    setActive.t = setTimeout(() => {
-      if (active !== a || motionOff) return;
-      let v = c.querySelector("video");
-      if (!v) {
-        v = el("video"); v.src = p.preview; v.muted = true; v.loop = true; v.playsInline = true;
-        v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto";
-        v.addEventListener("playing", () => c.classList.add("playing"));
-        c.insertBefore(v, c.querySelector(".play"));
-      }
-      v.play().then(() => c.classList.add("playing")).catch(() => {});
-    }, 350);
-  }
-
-  function loop() {
-    const diff = target - pos;
-    pos += diff * (reduced ? 1 : 0.12);
-    if (Math.abs(diff) < 0.0008) pos = target;
-    render();
-    raf = pos !== target ? requestAnimationFrame(loop) : 0;
-  }
-  function go(t) { target = Math.max(0, Math.min(list.length - 1, t)); if (!raf) raf = requestAnimationFrame(loop); }
-  addEventListener("resize", () => render(true));
-
-  // wheel (horizontal or vertical over the rail)
-  let wheelAcc = 0, wheelT;
-  rail.addEventListener("wheel", (e) => {
-    // only horizontal gestures (trackpad swipe / shift+wheel) move the carousel; vertical scroll still scrolls the page
-    const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 || e.shiftKey;
-    if (!horiz) return;
-    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
-    e.preventDefault();
-    wheelAcc += dx;
-    clearTimeout(wheelT);
-    wheelT = setTimeout(() => (wheelAcc = 0), 160);
-    if (Math.abs(wheelAcc) > 60) { go(Math.round(target) + Math.sign(wheelAcc)); wheelAcc = 0; }
-  }, { passive: false });
-
-  // drag / swipe
-  let drag = null;
-  rail.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, start: target, moved: false, t: performance.now(), lastX: e.clientX, v: 0 };
-  });
-  addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) { drag.moved = true; rail.classList.add("dragging"); }
-    if (!drag.moved) return;
-    const now = performance.now();
-    drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.t); drag.t = now; drag.lastX = e.clientX;
-    target = Math.max(-0.4, Math.min(list.length - 0.6, drag.start - dx / spacing()));
-    pos = target; render();
-  });
-  addEventListener("pointerup", (e) => {
-    if (!drag) return;
-    const d = drag; drag = null; rail.classList.remove("dragging");
-    if (d.moved) { go(Math.round(target - d.v * 2.2)); return; }
-    const card = e.target.closest && e.target.closest(".card");
-    if (!card) return;
-    const i = +card.dataset.i;
-    if (i === active) openProject(list[i].slug); else go(i);
-  });
-
-  $(".arr-prev").onclick = () => go(Math.round(target) - 1);
-  $(".arr-next").onclick = () => go(Math.round(target) + 1);
-
-  rail.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { go(Math.round(target) + 1); e.preventDefault(); }
-    else if (e.key === "ArrowLeft") { go(Math.round(target) - 1); e.preventDefault(); }
-    else if (e.key === "Enter" || e.key === " ") { openProject(list[active].slug); e.preventDefault(); }
-  });
-  addEventListener("keydown", (e) => {
-    if (!viewer.hidden || document.activeElement === rail) return;
-    if (scrollY > innerHeight * 0.5) return;
-    if (e.key === "ArrowRight") go(Math.round(target) + 1);
-    if (e.key === "ArrowLeft") go(Math.round(target) - 1);
-  });
-
-  // pause preview when stage is off-screen
-  new IntersectionObserver(([en]) => {
-    const v = cards[active] && cards[active].querySelector("video");
-    if (v) en.isIntersecting && !motionOff ? v.play().catch(() => {}) : v.pause();
-  }, { threshold: 0.2 }).observe($(".stage"));
-
-  build(0);
-
-  const mt = $(".motion-toggle");
-  const applyMotion = () => {
-    document.body.classList.toggle("no-motion", motionOff);
-    mt.setAttribute("aria-pressed", motionOff ? "true" : "false");
-    mt.querySelector("span").textContent = motionOff ? "Play previews" : "Pause previews";
-    const v = cards[active] && cards[active].querySelector("video");
-    if (motionOff) { if (v) v.pause(); cards.forEach((c) => c.classList.remove("playing")); }
-    else if (active >= 0) setActive(active);
-  };
-  mt.onclick = () => { motionOff = !motionOff; try { localStorage.setItem("motion", motionOff ? "off" : "on"); } catch (e) {} applyMotion(); };
-  applyMotion();
-
-  /* ---------------- index list ---------------- */
-  const thumb = el("div", "index-thumb", "<img alt=''>");
-  document.body.append(thumb);
-  const il = $(".index-list");
-  ALL.forEach((p, i) => {
-    const li = el("li"), b = el("button");
-    b.type = "button";
-    b.innerHTML = `<span class="i-no">${pad(i + 1)}</span><span class="i-title">${esc(p.title)}</span>` +
-      `<span class="i-client">${esc(p.client)}</span><span class="i-role">${esc(p.roles.join(", "))}</span>` +
-      `<span class="i-yr">${esc(p.year || p.duration)}</span>`;
-    b.onclick = () => openProject(p.slug);
-    b.onmouseenter = () => { thumb.firstChild.src = p.poster; thumb.classList.add("show"); };
-    b.onmouseleave = () => thumb.classList.remove("show");
-    li.append(b); il.append(li);
-  });
-  addEventListener("mousemove", (e) => { thumb.style.left = e.clientX + 170 + "px"; thumb.style.top = e.clientY + "px"; });
 
   /* ---------------- nav highlight + smooth scroll ---------------- */
   document.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
@@ -225,23 +94,22 @@
     t === document.body ? scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }) : t.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }));
   const navLinks = [...document.querySelectorAll(".nav a")];
-  const secs = [["#about", $("#about")], ["#work", $("#work")], ["#contact", $("#contact")]];
+  const secs = [["#portfolio", $("#portfolio")], ["#about", $("#about")], ["#contact", $("#contact")]];
   const markNav = () => {
-    let cur = "";
+    let cur = "#top";
     secs.forEach(([id, s]) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = id; });
-    if ($("#index").getBoundingClientRect().top < innerHeight * 0.45 && cur === "#work") cur = "";
     navLinks.forEach((a) => { const on = a.getAttribute("href") === cur; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); });
   };
   addEventListener("scroll", markNav, { passive: true }); markNav();
 
   /* ---------------- opening screen: depth on scroll ---------------- */
-  const hero = $(".hero"), abv = $(".ab-visual"), aboutEl = $("#about");
+  const abv = $(".ab-visual");
   let pRaf = 0;
   const depth = () => {
     pRaf = 0;
     document.body.classList.toggle("at-top", scrollY < 40);
-    if (motionOff) { [hero, abv].forEach((e) => e.style.removeProperty("--p")); return; }
-    [hero, abv].forEach((e) => {
+    if (motionOff) { abv.style.removeProperty("--p"); return; }
+    [abv].forEach((e) => {
       const r = e.getBoundingClientRect();
       const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
       e.style.setProperty("--p", p.toFixed(3));
@@ -289,7 +157,7 @@
       viewer.classList.remove("in"); void viewer.offsetWidth; viewer.classList.add("in");
     }
     document.body.classList.add("locked");
-    const v = cards[active] && cards[active].querySelector("video"); if (v) v.pause();
+    grid.querySelectorAll("video").forEach((v) => v.pause());
 
     const hero = p.stills ? stillSrc(p, "hero") : p.poster;
     const hi = $(".v-hero-img"); hi.src = hero;
@@ -324,7 +192,7 @@
     $(".v-next-big").innerHTML = `<small>Next project</small><span>${esc(n.title)} <i aria-hidden="true">→</i></span>`;
     $(".viewer-scroll").scrollTop = 0;
     document.title = `${p.title}: ${S.name}`;
-    if (!fromHash) history.pushState({ p: slug }, "", `#work/${slug}`);
+    if (!fromHash) history.pushState({ p: slug }, "", `#portfolio/${slug}`);
     $(".v-close").focus({ preventScroll: true });
   }
 
@@ -335,11 +203,7 @@
     bgEls.forEach((e) => (e.inert = false));
     document.body.classList.remove("locked");
     document.title = `${S.name}: ${S.title}`;
-    if (!fromHash && location.hash.startsWith("#work/")) history.pushState({}, "", location.pathname + location.search);
-    // sync carousel to the project that was open
-    const li = list.findIndex((p) => p === ALL[current]);
-    if (li >= 0) go(li);
-    const v = cards[active] && cards[active].querySelector("video"); if (v) v.play().catch(() => {});
+    if (!fromHash && /^#(work|portfolio)\//.test(location.hash)) history.pushState({}, "", location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
@@ -361,7 +225,7 @@
   });
 
   function fromHash() {
-    const m = location.hash.match(/^#work\/([\w-]+)/);
+    const m = location.hash.match(/^#(?:work|portfolio)\/([\w-]+)/);
     if (m) openProject(m[1], true); else closeProject(true);
   }
   addEventListener("popstate", fromHash);

@@ -19,6 +19,9 @@ window.SITE = {
     // { label: "Behance",   url: "https://behance.net/yourhandle" },
   ],
 
+  // the short line under "Hello! I'm …" on the opening screen
+  intro: "I'm a visual storyteller from Dhaka. I edit, grade, design sound and direct for commercials, documentaries and music videos, and I keep shaping the film until the story lands.",
+
   about: [
     "I'm a visual storyteller. I find the story inside the footage, then shape it with the cut, the colour and the sound until it lands.",
     "My work moves between brand commercials, behind-the-scenes documentaries, music videos, festival aftermovies and corporate films. Sometimes I'm in the edit suite from the first assembly to the final mix, sometimes I'm on set as an assistant director or directing it myself.",
