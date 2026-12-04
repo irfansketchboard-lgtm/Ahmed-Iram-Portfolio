@@ -86,7 +86,6 @@ img, video { display: block; }
 .filters button { color: var(--ink-3); transition: color .3s; position: relative; padding: 4px 0; }
 .filters button:hover { color: var(--ink-2); }
 .filters button.on { color: var(--ink); }
-.filters button sup { font-size: 9px; margin-left: 2px; color: var(--ink-3); }
 
 /* rail + cards */
 .rail {

@@ -37,7 +37,7 @@
   FILTERS.forEach((f, i) => {
     const count = f === "All" ? ALL.length : ALL.filter((p) => p.category === f).length;
     if (!count) return;
-    const b = el("button", i === 0 ? "on" : "", `${esc(f)}<sup>${count}</sup>`);
+    const b = el("button", i === 0 ? "on" : "", esc(f));
     b.type = "button"; b.setAttribute("role", "tab");
     b.onclick = () => {
       filtersEl.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
