@@ -23,16 +23,37 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a href="#top" class="brand" data-scroll><span class="brand-name"></span><span class="brand-role"></span></a>
+    <a href="#about" class="brand" data-scroll><span class="brand-name"></span><span class="brand-role"></span></a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="#top" data-scroll>Work</a>
       <a href="#about" data-scroll>About</a>
+      <a href="#work" data-scroll>Work</a>
       <a href="#contact" data-scroll>Contact</a>
     </nav>
   </header>
 
+  <!-- ============ ABOUT ============ -->
+  <section class="section about hero-about" id="about">
+    <div class="about-backdrop" aria-hidden="true"></div>
+    <div class="wrap about-grid">
+      <figure class="portrait">
+        <div class="portrait-frame">
+          <img class="portrait-img" alt="" />
+        </div>
+        <figcaption><span class="pc-name"></span><span class="pc-role"></span></figcaption>
+      </figure>
+      <div class="about-text">
+        <h2 class="eyebrow">About</h2>
+        <h1 class="about-name"><span class="an-name"></span><span class="an-role"></span></h1>
+        <div class="about-body"></div>
+        <ul class="skills"></ul>
+      </div>
+    </div>
+    <a href="#work" class="about-cue" data-scroll>Selected work ↓</a>
+  </section>
+
+
   <!-- ============ WORK / CAROUSEL ============ -->
-  <section class="stage" id="top" aria-label="Selected work">
+  <section class="stage" id="work" aria-label="Selected work">
     <div class="backdrop" aria-hidden="true">
       <div class="bd-layer"></div>
       <div class="bd-layer"></div>
@@ -47,7 +68,7 @@
       </div>
 
       <div class="caption" aria-live="polite">
-        <h1 class="cap-title"></h1>
+        <h2 class="cap-title"></h2>
         <p class="cap-sub"></p>
       </div>
 
@@ -58,7 +79,7 @@
           <button class="arr arr-next" type="button" aria-label="Next project">→</button>
         </span>
         <span class="hint">Drag, swipe or use ← → to browse. Click to watch.</span>
-        <a href="#about" class="scroll-cue" data-scroll>About ↓</a>
+        <a href="#index" class="scroll-cue" data-scroll>All projects ↓</a>
       </div>
     </div>
   </section>
@@ -71,30 +92,21 @@
     </div>
   </section>
 
-  <!-- ============ ABOUT ============ -->
-  <section class="section about" id="about">
-    <div class="about-backdrop" aria-hidden="true"></div>
-    <div class="wrap about-grid">
-      <figure class="portrait">
-        <div class="portrait-frame">
-          <img class="portrait-img" alt="" loading="lazy" />
-        </div>
-        <figcaption><span class="pc-name"></span><span class="pc-role"></span></figcaption>
-      </figure>
-      <div class="about-text">
-        <h2 class="eyebrow">About</h2>
-        <div class="about-body"></div>
-        <ul class="skills"></ul>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ CONTACT ============ -->
   <section class="section contact" id="contact">
     <div class="wrap">
-      <h2 class="eyebrow">Contact</h2>
-      <p class="contact-big">Have a story that needs telling?</p>
-      <div class="contact-links"></div>
+      <div class="contact-panel">
+        <div class="cp-photo" aria-hidden="true"></div>
+        <div class="cp-shade" aria-hidden="true"></div>
+        <div class="cp-content">
+          <p class="cp-kicker">Get in touch</p>
+          <h2 class="cp-title">Contact</h2>
+          <div class="cp-side">
+            <p class="cp-line">Have a story that needs telling? Let's start the conversation.</p>
+            <div class="contact-links"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <footer class="footer wrap">
       <span>© <span class="year"></span></span>

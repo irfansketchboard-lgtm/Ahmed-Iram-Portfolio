@@ -16,16 +16,18 @@
     const im = $(".portrait-img");
     im.src = S.photo; im.alt = `Portrait of ${S.name}`;
     $(".about-backdrop").style.backgroundImage = `url('${S.photo}')`;
+    $(".cp-photo").style.backgroundImage = `url('${S.photo}')`;
   } else { $(".portrait").remove(); $(".about-grid").classList.add("no-photo"); }
   $(".pc-name").textContent = S.name;
   $(".pc-role").textContent = S.title;
   $(".about-body").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
+  $(".an-name").textContent = S.name; $(".an-role").textContent = S.title;
   $(".skills").innerHTML = S.skills.map((s) => `<li>${esc(s)}</li>`).join("");
 
   const cl = $(".contact-links");
-  if (S.email) cl.append(Object.assign(el("a", "", esc(S.email)), { href: `mailto:${S.email}` }));
-  if (S.phone) cl.append(Object.assign(el("a", "", esc(S.phone)), { href: `tel:${S.phone.replace(/[^\d+]/g, "")}` }));
-  (S.links || []).forEach((l) => { const a = el("a", "", `${esc(l.label)} ↗`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; cl.append(a); });
+  if (S.email) cl.append(Object.assign(el("a", "pill solid", `${esc(S.email)} <i aria-hidden="true">→</i>`), { href: `mailto:${S.email}` }));
+  if (S.phone) cl.append(Object.assign(el("a", "pill", esc(S.phone)), { href: `tel:${S.phone.replace(/[^\d+]/g, "")}` }));
+  (S.links || []).forEach((l) => { const a = el("a", "pill", `${esc(l.label)} <i aria-hidden="true">↗</i>`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; cl.append(a); });
   if (!cl.children.length) cl.append(el("span", "muted", "Add your email and links in assets/projects.js"));
 
   /* ---------------- carousel ---------------- */
@@ -209,18 +211,18 @@
   /* ---------------- nav highlight + smooth scroll ---------------- */
   document.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
     const id = a.getAttribute("href");
-    const t = id === "#top" ? document.body : $(id);
+    const t = id === "#about" ? document.body : $(id);
     if (!t) return;
     e.preventDefault();
     if (!viewer.hidden) closeProject();
     t === document.body ? scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }) : t.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }));
   const navLinks = [...document.querySelectorAll(".nav a")];
-  const secs = [["#top", $(".stage")], ["#about", $("#about")], ["#contact", $("#contact")]];
+  const secs = [["#about", $("#about")], ["#work", $("#work")], ["#contact", $("#contact")]];
   const markNav = () => {
-    let cur = "#top";
+    let cur = "#about";
     secs.forEach(([id, s]) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = id; });
-    if ($("#index").getBoundingClientRect().top < innerHeight * 0.45 && cur === "#top") cur = "";
+    if ($("#index").getBoundingClientRect().top < innerHeight * 0.45 && cur === "#work") cur = "";
     navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === cur));
   };
   addEventListener("scroll", markNav, { passive: true }); markNav();
