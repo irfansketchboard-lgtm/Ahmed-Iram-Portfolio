@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ahmed Iram: Visual Storyteller</title>
+  <meta name="description" content="Portfolio of Ahmed Iram, visual storyteller. Commercials, documentaries and music videos." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ahmed Iram: Visual Storyteller" />
+  <meta property="og:description" content="Selected work: commercials, documentaries and music videos." />
+  <meta property="og:url" content="https://colorbyiram.com/" />
+  <meta property="og:image" content="https://colorbyiram.com/media/posters/cfc.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://colorbyiram.com/" />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0a09'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23e8e2d6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="#top" class="brand" data-scroll><span class="brand-name"></span><span class="brand-role"></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#top" data-scroll>Work</a>
+      <a href="#about" data-scroll>About</a>
+      <a href="#contact" data-scroll>Contact</a>
+    </nav>
+  </header>
+
+  <!-- ============ WORK / CAROUSEL ============ -->
+  <section class="stage" id="top" aria-label="Selected work">
+    <div class="backdrop" aria-hidden="true">
+      <div class="bd-layer"></div>
+      <div class="bd-layer"></div>
+      <div class="bd-shade"></div>
+    </div>
+
+    <div class="stage-inner">
+      <div class="filters" role="tablist" aria-label="Filter projects"></div>
+
+      <div class="rail" tabindex="0" aria-roledescription="carousel" aria-label="Projects. Use left and right arrow keys to browse, Enter to open.">
+        <div class="frame-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="track"></div>
+      </div>
+
+      <div class="caption" aria-live="polite">
+        <h1 class="cap-title"></h1>
+        <p class="cap-sub"></p>
+      </div>
+
+      <div class="stage-foot">
+        <span class="counter">
+          <button class="arr arr-prev" type="button" aria-label="Previous project">←</button>
+          <b class="c-now">01</b> / <span class="c-all">07</span>
+          <button class="arr arr-next" type="button" aria-label="Next project">→</button>
+        </span>
+        <span class="hint">Drag, swipe or use ← → to browse. Click to watch.</span>
+        <a href="#about" class="scroll-cue" data-scroll>About ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INDEX ============ -->
+  <section class="section index" id="index" aria-label="All projects">
+    <div class="wrap">
+      <h2 class="eyebrow">Index</h2>
+      <ol class="index-list"></ol>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about" id="about">
+    <div class="about-backdrop" aria-hidden="true"></div>
+    <div class="wrap about-grid">
+      <figure class="portrait">
+        <div class="portrait-frame">
+          <div class="frame-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <img class="portrait-img" alt="" loading="lazy" />
+        </div>
+        <figcaption><span class="pc-name"></span><span class="pc-role"></span></figcaption>
+      </figure>
+      <div class="about-text">
+        <h2 class="eyebrow">About</h2>
+        <div class="about-body"></div>
+        <ul class="skills"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <h2 class="eyebrow">Contact</h2>
+      <p class="contact-big">Have a story that needs telling?</p>
+      <div class="contact-links"></div>
+    </div>
+    <footer class="footer wrap">
+      <span>© <span class="year"></span></span>
+    </footer>
+  </section>
+
+  <!-- ============ PROJECT VIEW ============ -->
+  <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
+    <div class="viewer-bg" aria-hidden="true"></div>
+    <div class="viewer-scroll">
+      <div class="viewer-top">
+        <button class="v-close" type="button" aria-label="Close project">← Back to work</button>
+        <div class="v-nav">
+          <button class="v-prev" type="button" aria-label="Previous project">Prev</button>
+          <button class="v-next" type="button" aria-label="Next project">Next</button>
+        </div>
+      </div>
+      <div class="v-player"></div>
+      <div class="v-info">
+        <div class="v-head">
+          <p class="v-kicker"></p>
+          <h2 id="v-title" class="v-title"></h2>
+          <p class="v-desc"></p>
+        </div>
+        <dl class="v-meta"></dl>
+      </div>
+      <button class="v-next-big" type="button"></button>
+    </div>
+  </div>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
