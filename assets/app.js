@@ -248,6 +248,14 @@
     $(".viewer-bg").style.backgroundImage = `url('${p.poster}')`;
     player.classList.toggle("vertical", !!p.vertical);
     player.innerHTML = playerHTML(p);
+    // if the full film isn't available (e.g. not uploaded yet), fall back to the preview clip
+    const fv = player.querySelector("video");
+    if (fv && p.film && fv.getAttribute("src") === p.film) {
+      fv.addEventListener("error", () => {
+        if (current !== i) return;
+        player.innerHTML = `<span class="note">Excerpt · full film on request</span><video src="${p.preview}" poster="${p.poster}" controls autoplay loop playsinline></video>`;
+      }, { once: true });
+    }
     $(".v-kicker").textContent = `${pad(i + 1)} / ${pad(ALL.length)}  ·  ${p.subtitle}`;
     $(".v-title").textContent = p.title;
     $(".v-desc").textContent = p.description;
