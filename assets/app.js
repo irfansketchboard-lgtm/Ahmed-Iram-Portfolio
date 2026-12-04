@@ -6,6 +6,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let motionOff = reduced;
+  try { const m = localStorage.getItem("motion"); if (m) motionOff = m === "off"; } catch (e) {}
 
   /* ---------------- static text ---------------- */
   document.title = `${S.name}: ${S.title}`;
@@ -27,7 +29,7 @@
   const cl = $(".contact-links");
   if (S.email) cl.append(Object.assign(el("a", "pill solid", `${esc(S.email)} <i aria-hidden="true">→</i>`), { href: `mailto:${S.email}` }));
   if (S.phone) cl.append(Object.assign(el("a", "pill", esc(S.phone)), { href: `tel:${S.phone.replace(/[^\d+]/g, "")}` }));
-  (S.links || []).forEach((l) => { const a = el("a", "pill", `${esc(l.label)} <i aria-hidden="true">↗</i>`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; cl.append(a); });
+  (S.links || []).forEach((l) => { const a = el("a", "pill", `${esc(l.label)} <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span>`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; cl.append(a); });
   if (!cl.children.length) cl.append(el("span", "muted", "Add your email and links in assets/projects.js"));
 
   /* ---------------- carousel ---------------- */
@@ -40,9 +42,9 @@
     const count = f === "All" ? ALL.length : ALL.filter((p) => p.category === f).length;
     if (!count) return;
     const b = el("button", i === 0 ? "on" : "", esc(f));
-    b.type = "button"; b.setAttribute("role", "tab");
+    b.type = "button"; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     b.onclick = () => {
-      filtersEl.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      filtersEl.querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       list = f === "All" ? ALL.slice() : ALL.filter((p) => p.category === f);
       build(0);
     };
@@ -106,7 +108,7 @@
     // preview video (lazy-created)
     clearTimeout(setActive.t);
     setActive.t = setTimeout(() => {
-      if (active !== a || reduced) return;
+      if (active !== a || motionOff) return;
       let v = c.querySelector("video");
       if (!v) {
         v = el("video"); v.src = p.preview; v.muted = true; v.loop = true; v.playsInline = true;
@@ -186,10 +188,22 @@
   // pause preview when stage is off-screen
   new IntersectionObserver(([en]) => {
     const v = cards[active] && cards[active].querySelector("video");
-    if (v) en.isIntersecting ? v.play().catch(() => {}) : v.pause();
+    if (v) en.isIntersecting && !motionOff ? v.play().catch(() => {}) : v.pause();
   }, { threshold: 0.2 }).observe($(".stage"));
 
   build(0);
+
+  const mt = $(".motion-toggle");
+  const applyMotion = () => {
+    document.body.classList.toggle("no-motion", motionOff);
+    mt.setAttribute("aria-pressed", motionOff ? "true" : "false");
+    mt.querySelector("span").textContent = motionOff ? "Play previews" : "Pause previews";
+    const v = cards[active] && cards[active].querySelector("video");
+    if (motionOff) { if (v) v.pause(); cards.forEach((c) => c.classList.remove("playing")); }
+    else if (active >= 0) setActive(active);
+  };
+  mt.onclick = () => { motionOff = !motionOff; try { localStorage.setItem("motion", motionOff ? "off" : "on"); } catch (e) {} applyMotion(); };
+  applyMotion();
 
   /* ---------------- index list ---------------- */
   const thumb = el("div", "index-thumb", "<img alt=''>");
@@ -223,7 +237,7 @@
     let cur = "#about";
     secs.forEach(([id, s]) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = id; });
     if ($("#index").getBoundingClientRect().top < innerHeight * 0.45 && cur === "#work") cur = "";
-    navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === cur));
+    navLinks.forEach((a) => { const on = a.getAttribute("href") === cur; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); });
   };
   addEventListener("scroll", markNav, { passive: true }); markNav();
 
@@ -238,17 +252,10 @@
     return `<span class="note">Excerpt · full film on request</span><video src="${p.preview}" poster="${p.poster}" controls autoplay loop playsinline></video>`;
   }
 
-  function openProject(slug, fromHash) {
-    const i = ALL.findIndex((p) => p.slug === slug);
-    if (i < 0) return;
-    const p = ALL[i];
-    current = i;
-    if (viewer.hidden) { lastFocus = document.activeElement; viewer.hidden = false; viewer.classList.remove("in"); void viewer.offsetWidth; viewer.classList.add("in"); }
-    document.body.classList.add("locked");
-    const v = cards[active] && cards[active].querySelector("video"); if (v) v.pause();
+  const stillSrc = (p, n) => `media/stills/${p.slug}/${n}.jpg`;
+  const bgEls = [...document.body.children].filter((e) => e !== viewer && e.tagName !== "SCRIPT");
 
-    $(".viewer-bg").style.backgroundImage = `url('${p.poster}')`;
-    player.classList.toggle("vertical", !!p.vertical);
+  function loadPlayer(p, i) {
     player.innerHTML = playerHTML(p);
     // if the full film isn't available (e.g. not uploaded yet), fall back to the preview clip
     const fv = player.querySelector("video");
@@ -258,13 +265,53 @@
         player.innerHTML = `<span class="note">Excerpt · full film on request</span><video src="${p.preview}" poster="${p.poster}" controls autoplay loop playsinline></video>`;
       }, { once: true });
     }
-    $(".v-kicker").textContent = `${pad(i + 1)} / ${pad(ALL.length)}  ·  ${p.subtitle}`;
+    const f = player.querySelector("iframe, video"); if (f) f.focus({ preventScroll: true });
+  }
+
+  function openProject(slug, fromHash) {
+    const i = ALL.findIndex((p) => p.slug === slug);
+    if (i < 0) return;
+    const p = ALL[i];
+    current = i;
+    if (viewer.hidden) {
+      lastFocus = document.activeElement; viewer.hidden = false;
+      bgEls.forEach((e) => (e.inert = true));
+      viewer.classList.remove("in"); void viewer.offsetWidth; viewer.classList.add("in");
+    }
+    document.body.classList.add("locked");
+    const v = cards[active] && cards[active].querySelector("video"); if (v) v.pause();
+
+    const hero = p.stills ? stillSrc(p, "hero") : p.poster;
+    const hi = $(".v-hero-img"); hi.src = hero;
+    $(".v-kicker").textContent = [p.category, p.year].filter(Boolean).join("  ·  ");
     $(".v-title").textContent = p.title;
+    $(".v-sub").textContent = [p.subtitle, p.client].filter(Boolean).join("  ·  ");
+    $(".v-roles").innerHTML = p.roles.map((r) => `<li>${esc(r)}</li>`).join("");
+    const hasFull = !!(p.youtube || p.vimeo || p.film);
+    $(".v-watch").firstChild.textContent = hasFull ? "Watch the film " : "Watch an excerpt ";
+
+    // stills
+    const st = $(".v-stills");
+    st.className = "v-stills" + (p.vertical ? " vert" : "");
+    st.innerHTML = Array.from({ length: p.stills || 0 }, (_, k) =>
+      `<figure class="s s${k + 1}"><img src="${stillSrc(p, pad(k + 1))}" alt="Still ${k + 1} of ${p.stills} from ${esc(p.title)}" loading="lazy" decoding="async"></figure>`).join("");
+    st.hidden = !p.stills;
+    if (!reduced && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((ens) => ens.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { root: $(".viewer-scroll"), rootMargin: "0px 0px -8% 0px" });
+      st.querySelectorAll(".s").forEach((f) => { f.classList.add("reveal"); io.observe(f); });
+    }
+
+    // film: a poster button first, the player loads on click
+    player.classList.toggle("vertical", !!p.vertical);
+    player.innerHTML = `<button class="v-play" type="button" aria-label="${hasFull ? "Play the film" : "Play an excerpt"}: ${esc(p.title)}">` +
+      `<img src="${p.poster}" alt=""><span class="v-play-btn"><i aria-hidden="true">▶</i> ${hasFull ? "Play film" : "Play excerpt"}</span></button>`;
+    player.querySelector(".v-play").onclick = () => loadPlayer(p, i);
+
     $(".v-desc").textContent = p.description;
     const rows = [["Client", p.client], ["Role", p.roles.join(", ")], ["Type", p.category], ["Year", p.year], ["Length", p.duration], ["Format", p.format]];
     $(".v-meta").innerHTML = rows.filter((r) => r[1]).map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join("");
     const n = ALL[(i + 1) % ALL.length];
-    $(".v-next-big").innerHTML = `<small>Next project</small><span>${esc(n.title)} →</span>`;
+    $(".v-next-big").innerHTML = `<small>Next project</small><span>${esc(n.title)} <i aria-hidden="true">→</i></span>`;
     $(".viewer-scroll").scrollTop = 0;
     document.title = `${p.title}: ${S.name}`;
     if (!fromHash) history.pushState({ p: slug }, "", `#work/${slug}`);
@@ -275,6 +322,7 @@
     if (viewer.hidden) return;
     player.innerHTML = "";
     viewer.hidden = true;
+    bgEls.forEach((e) => (e.inert = false));
     document.body.classList.remove("locked");
     document.title = `${S.name}: ${S.title}`;
     if (!fromHash && location.hash.startsWith("#work/")) history.pushState({}, "", location.pathname + location.search);
@@ -290,10 +338,14 @@
   $(".v-prev").onclick = () => step(-1);
   $(".v-next").onclick = () => step(1);
   $(".v-next-big").onclick = () => step(1);
+  $(".v-watch").onclick = () => {
+    $(".v-main").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    const b = player.querySelector(".v-play, iframe, video"); if (b) b.focus({ preventScroll: true });
+  };
   addEventListener("keydown", (e) => {
     if (viewer.hidden) return;
     if (e.key === "Escape") closeProject();
-    if (e.target.tagName === "VIDEO") return;
+    if (/^(VIDEO|IFRAME|INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
   });

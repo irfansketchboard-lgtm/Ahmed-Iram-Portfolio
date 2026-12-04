@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
+  <a class="skip" href="#work">Skip to the work</a>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -31,6 +32,7 @@
     </nav>
   </header>
 
+  <main id="main">
   <!-- ============ ABOUT ============ -->
   <section class="section about hero-about" id="about">
     <div class="about-backdrop" aria-hidden="true"></div>
@@ -42,13 +44,13 @@
         <figcaption><span class="pc-name"></span><span class="pc-role"></span></figcaption>
       </figure>
       <div class="about-text">
-        <h2 class="eyebrow">About</h2>
+        <p class="eyebrow">About</p>
         <h1 class="about-name"><span class="an-name"></span><span class="an-role"></span></h1>
         <div class="about-body"></div>
         <ul class="skills"></ul>
       </div>
     </div>
-    <a href="#work" class="about-cue" data-scroll>Selected work ↓</a>
+    <a href="#work" class="about-cue" data-scroll>Selected work <span aria-hidden="true">↓</span></a>
   </section>
 
 
@@ -61,7 +63,7 @@
     </div>
 
     <div class="stage-inner">
-      <div class="filters" role="tablist" aria-label="Filter projects"></div>
+      <div class="filters" role="group" aria-label="Filter projects by type"></div>
 
       <div class="rail" tabindex="0" aria-roledescription="carousel" aria-label="Projects. Use left and right arrow keys to browse, Enter to open.">
         <div class="track"></div>
@@ -74,12 +76,15 @@
 
       <div class="stage-foot">
         <span class="counter">
-          <button class="arr arr-prev" type="button" aria-label="Previous project">←</button>
+          <button class="arr arr-prev" type="button" aria-label="Previous project"><span aria-hidden="true">←</span></button>
           <b class="c-now">01</b> / <span class="c-all">07</span>
-          <button class="arr arr-next" type="button" aria-label="Next project">→</button>
+          <button class="arr arr-next" type="button" aria-label="Next project"><span aria-hidden="true">→</span></button>
         </span>
         <span class="hint">Drag, swipe or use ← → to browse. Click to watch.</span>
-        <a href="#index" class="scroll-cue" data-scroll>All projects ↓</a>
+        <span class="foot-right">
+          <button class="motion-toggle" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Pause previews</span></button>
+          <a href="#index" class="scroll-cue" data-scroll>All projects <span aria-hidden="true">↓</span></a>
+        </span>
       </div>
     </div>
   </section>
@@ -113,26 +118,45 @@
     </footer>
   </section>
 
+  </main>
+
   <!-- ============ PROJECT VIEW ============ -->
   <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
-    <div class="viewer-bg" aria-hidden="true"></div>
     <div class="viewer-scroll">
       <div class="viewer-top">
-        <button class="v-close" type="button" aria-label="Close project">← Back to work</button>
+        <button class="v-close" type="button"><span aria-hidden="true">← </span>Back to work</button>
         <div class="v-nav">
           <button class="v-prev" type="button" aria-label="Previous project">Prev</button>
           <button class="v-next" type="button" aria-label="Next project">Next</button>
         </div>
       </div>
-      <div class="v-player"></div>
-      <div class="v-info">
-        <div class="v-head">
+
+      <header class="v-hero">
+        <img class="v-hero-img" alt="" />
+        <div class="v-hero-shade" aria-hidden="true"></div>
+        <div class="v-hero-text">
           <p class="v-kicker"></p>
           <h2 id="v-title" class="v-title"></h2>
-          <p class="v-desc"></p>
+          <p class="v-sub"></p>
         </div>
-        <dl class="v-meta"></dl>
-      </div>
+        <div class="v-hero-side">
+          <p class="v-roles-label">My role</p>
+          <ul class="v-roles"></ul>
+          <button class="v-watch" type="button">Watch the film <span aria-hidden="true">↓</span></button>
+        </div>
+      </header>
+
+      <section class="v-stills" aria-label="Stills from the film"></section>
+
+      <section class="v-main" aria-labelledby="v-film-h">
+        <h3 id="v-film-h" class="v-film-h">The film</h3>
+        <div class="v-player"></div>
+        <div class="v-info">
+          <p class="v-desc"></p>
+          <dl class="v-meta"></dl>
+        </div>
+      </section>
+
       <button class="v-next-big" type="button"></button>
     </div>
   </div>
