@@ -188,11 +188,22 @@ body.no-motion .grain { animation: none; }
 .hero-word { position: absolute; z-index: 1; left: 0; right: 0; top: 33%; margin: 0; text-align: center; white-space: nowrap;
   font: 700 clamp(56px, 15.4vw, 300px)/.8 var(--sans); letter-spacing: -.065em; color: #eef2ff;
   transform: translateY(calc(-50% + var(--p) * -14vh)); animation: wordIn 1.6s var(--ease) both; }
-.hero-subject, .hero-haze { position: absolute; bottom: 0; left: 50%; height: 94%; aspect-ratio: 3 / 4; }
+.hero-fig, .hero-haze { position: absolute; bottom: 0; left: 50%; height: 94%; aspect-ratio: 3 / 4; }
+/* figure = cut-out + a light trail streaming right; the cut edges fade into it */
+.fig .subj { position: absolute; inset: 0; z-index: 1;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 24%), linear-gradient(to top, transparent 0, #000 14%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to left, transparent 0, #000 24%), linear-gradient(to top, transparent 0, #000 14%); mask-composite: intersect; }
+.fig .trail { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 2040 / 1600; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%); mask-image: linear-gradient(to top, transparent 0, #000 16%); }
+/* hero trail sits behind the wordmark so the letters stay readable; it lines up with the figure (-40% of figure width = -23.53% of trail width) */
+.hero-trail { position: absolute; bottom: 0; left: 50%; height: 94%; aspect-ratio: 2040 / 1600; z-index: 0; pointer-events: none;
+  transform: translate(-23.53%, calc(var(--p) * -5vh)); animation: fadeIn 2.4s .3s var(--ease) both; }
+.hero-trail img { width: 100%; height: 100%; object-fit: contain; object-position: 0 100%; }
+.fig img { width: 100%; height: 100%; object-fit: contain; object-position: 0 100%; }
 .hero-haze, .ab-haze { -webkit-mask-image: radial-gradient(50% 50% at 50% 55%, #000 45%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 55%, #000 45%, transparent 100%); }
-.hero-subject { z-index: 2; transform: translate(-40%, calc(var(--p) * -5vh)); animation: riseIn 1.8s .15s var(--ease) both; }
+.hero-fig { z-index: 2; transform: translate(-40%, calc(var(--p) * -5vh)); animation: riseIn 1.8s .15s var(--ease) both; }
 .hero-haze { z-index: 0; transform: translate(-40%, calc(var(--p) * -2vh)) scale(1.06); transform-origin: 50% 100%; animation: fadeIn 2.4s .3s var(--ease) both; }
-.hero-subject img, .hero-haze img, .ab-subject img, .ab-haze img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.hero-haze img, .ab-haze img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 26%; pointer-events: none;
   background: linear-gradient(to top, rgba(4, 11, 46, .78), rgba(4, 11, 46, .35) 55%, transparent); }
 .hero-note { position: absolute; z-index: 3; margin: 0; font-size: 13px; line-height: 1.5; color: #eef2ff; }
@@ -221,10 +232,10 @@ body.on-light .topbar :focus-visible { outline-color: #0b1d6b; }
 .ab-visual { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; --p: 0; display: flex; align-items: center;
   background: radial-gradient(50% 70% at 80% 58%, #bccafb 0%, transparent 72%), linear-gradient(180deg, #f4f6ff 0%, #e1e7fd 100%); }
 .ab-media { position: absolute; inset: 0 0 0 auto; width: 46%; z-index: 0; pointer-events: none; }
-.ab-subject, .ab-haze { position: absolute; bottom: 0; right: 0; height: 94%; aspect-ratio: 3 / 4; }
-.ab-subject { z-index: 2; transform: translateY(calc(var(--p) * -4vh)); }
+.ab-fig, .ab-haze { position: absolute; bottom: 0; right: 7vw; height: 94%; aspect-ratio: 3 / 4; }
+.ab-fig { z-index: 2; transform: translateY(calc(var(--p) * -4vh)); }
 .ab-haze { z-index: 0; transform: scale(1.06); transform-origin: 50% 100%; opacity: .85; }
-.ab-subject img, .ab-haze img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
+.ab-haze img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
 
 .ab-copy { position: relative; z-index: 1; width: min(58%, 820px); margin-left: var(--pad); padding: clamp(96px, 12vh, 130px) 0 clamp(48px, 7vh, 80px);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(28px, 3.6vw, 60px); row-gap: clamp(26px, 4vh, 44px); }
@@ -422,12 +433,12 @@ body.on-light .topbar :focus-visible { outline-color: #0b1d6b; }
   .index-list button { grid-template-columns: 2.4em 1fr auto; }
   .index-list .i-client, .index-list .i-role { display: none; }
   .v-info { grid-template-columns: 1fr; }
-  .hero-subject, .hero-haze { height: 82%; }
+  .hero-fig, .hero-haze, .hero-trail { height: 82%; }
   .hero-word { top: 40%; }
   .hn-right { top: 25%; right: auto; left: var(--pad); text-align: left; }
   .ab-visual { display: block; }
   .ab-media { position: relative; width: 100%; height: 62svh; min-height: 380px; }
-  .ab-subject, .ab-haze { height: 100%; right: -6vw; }
+  .ab-fig, .ab-haze { height: 100%; right: 4vw; }
   .ab-copy { width: auto; margin: 0 var(--pad); padding: 28px 0 72px; grid-template-columns: 1fr; }
   .v-hero { grid-template-columns: 1fr; height: auto; min-height: 88svh; padding-top: 120px; }
   .v-hero-side { justify-self: start; min-width: 0; width: 100%; }
