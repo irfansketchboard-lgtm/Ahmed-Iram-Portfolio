@@ -29,13 +29,10 @@
   document.body.classList.toggle("no-motion", motionOff);
   const grid = $(".grid"), filtersEl = $(".filters");
   const canHover = matchMedia("(hover: hover)").matches;
-  // masonry rhythm: each tile gets its own crop so the columns stagger
-  const AR = ["1/1", "16/10", "4/3", "1/1", "16/10", "1/1", "3/4", "3/4", "1/1"];   // tuned so the four columns end level
   const tiles = ALL.map((p, i) => {
-    const b = el("button", "tile" + (p.vertical ? " vertical" : ""));
+    const b = el("button", "tile");
     b.type = "button";
-    b.style.setProperty("--ar", p.vertical ? "9/14" : AR[i % AR.length]);
-    b.innerHTML = `<img src="${p.stills && !p.vertical ? `media/stills/${p.slug}/hero.jpg` : p.poster}" alt="" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false">` +
+    b.innerHTML = `<img src="${p.stills ? `media/stills/${p.slug}/hero.jpg` : p.poster}" alt="" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false">` +
       `<span class="t-cap"><b>${esc(p.title)}</b><span>${esc(p.subtitle)}</span></span>`;
     b.setAttribute("aria-label", `${p.title}: ${p.subtitle}`);
     b.onclick = () => openProject(p.slug);
@@ -52,23 +49,9 @@
       });
       b.addEventListener("mouseleave", () => { const v = b.querySelector("video"); if (v) v.pause(); b.classList.remove("playing"); });
     }
-    const ar = (p.vertical ? "9/14" : AR[i % AR.length]).split("/");
-    b.dataset.h = ar[1] / ar[0];   // height per unit width
+    grid.append(b);
     return b;
   });
-
-  // masonry: drop each visible tile into the shortest column, so it reads left to right
-  let shown = tiles.slice(), cols = 0;
-  function layout(force) {
-    const n = innerWidth <= 640 ? 2 : innerWidth <= 1100 ? 3 : 4;
-    if (n === cols && !force) return;
-    cols = n;
-    const colEls = Array.from({ length: n }, () => el("div", "g-col")), hs = new Array(n).fill(0);
-    shown.forEach((t) => { const k = hs.indexOf(Math.min(...hs)); colEls[k].append(t); hs[k] += +t.dataset.h + 0.07; });
-    grid.replaceChildren(...colEls);
-  }
-  layout(true);
-  addEventListener("resize", () => layout());
 
   FILTERS.forEach((f, i) => {
     const count = f === "All" ? ALL.length : ALL.filter((p) => p.category === f).length;
@@ -77,8 +60,7 @@
     b.type = "button"; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     b.onclick = () => {
       filtersEl.querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      shown = tiles.filter((t, k) => f === "All" || ALL[k].category === f);
-      layout(true);
+      tiles.forEach((t, k) => { t.hidden = f !== "All" && ALL[k].category !== f; });
       grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap");
     };
     filtersEl.append(b);
